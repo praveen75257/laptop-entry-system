@@ -68,6 +68,9 @@ def init_db():
                 stmt = statement.strip()
                 if stmt:
                     conn.execute(text(stmt))
+            # Safely ensure duration columns exist on existing students table
+            conn.execute(text("ALTER TABLE students ADD COLUMN IF NOT EXISTS start_date DATE;"))
+            conn.execute(text("ALTER TABLE students ADD COLUMN IF NOT EXISTS end_date DATE;"))
 
     # Seed initial users if they do not exist
     seed_users()

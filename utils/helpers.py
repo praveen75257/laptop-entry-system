@@ -109,7 +109,26 @@ def security_required(f):
         return f(*args, **kwargs)
     return decorated
 
-def validate_student_data(data):
+def format_qr_date(dt_val):
+    """Format a date or date string to DD/MM/YYYY."""
+    if not dt_val:
+        return '—'
+    if isinstance(dt_val, str):
+        dt_str = dt_val.strip()
+        try:
+            parts = dt_str.split('T')[0].split(' ')[0].split('-')
+            if len(parts) == 3 and len(parts[0]) == 4:
+                return f"{parts[2].zfill(2)}/{parts[1].zfill(2)}/{parts[0]}"
+            if '/' in dt_str:
+                return dt_str
+        except Exception:
+            pass
+        return dt_str
+    if hasattr(dt_val, 'strftime'):
+        return dt_val.strftime('%d/%m/%Y')
+    return str(dt_val)
+
+def validate_student_data(data, require_duration=False):
     """Validate student registration and edit inputs."""
     required_fields = [
         'student_name', 'registration_number', 'department', 
@@ -132,6 +151,28 @@ def validate_student_data(data):
         cleaned['phone_number'] = digits
 
     cleaned['registration_number'] = cleaned.get('registration_number', '').upper()
+
+    # Duration fields validation
+    start_date_val = str(data.get('start_date', '')).strip()
+    end_date_val = str(data.get('end_date', '')).strip()
+
+    if require_duration or start_date_val or end_date_val:
+        if not start_date_val:
+            errors.append('Start Date is required.')
+        if not end_date_val:
+            errors.append('End Date is required.')
+        
+        if start_date_val and end_date_val:
+            try:
+                s_date = datetime.strptime(start_date_val, '%Y-%m-%d').date()
+                e_date = datetime.strptime(end_date_val, '%Y-%m-%d').date()
+                if e_date < s_date:
+                    errors.append('End Date cannot be earlier than Start Date.')
+                cleaned['start_date'] = start_date_val
+                cleaned['end_date'] = end_date_val
+            except ValueError:
+                errors.append('Invalid date format. Please use YYYY-MM-DD.')
+
     return len(errors) == 0, cleaned, errors
 
 def generate_qr_signature(payload_dict):

@@ -6,7 +6,7 @@ from services.qr_service import QRService
 from utils.helpers import (
     validate_student_data, format_date, format_time, 
     format_display_datetime, get_ist_now, log_system_event,
-    generate_qr_signature
+    generate_qr_signature, format_qr_date
 )
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -115,10 +115,12 @@ def add_student():
             'year': request.form.get('year', ''),
             'phone_number': request.form.get('phone_number', ''),
             'laptop_name': request.form.get('laptop_name', ''),
-            'laptop_model_number': request.form.get('laptop_model_number', '')
+            'laptop_model_number': request.form.get('laptop_model_number', ''),
+            'start_date': request.form.get('start_date', ''),
+            'end_date': request.form.get('end_date', '')
         }
 
-        is_valid, cleaned, errors = validate_student_data(raw_data)
+        is_valid, cleaned, errors = validate_student_data(raw_data, require_duration=True)
         if not is_valid:
             for err in errors:
                 flash(err, 'danger')
@@ -141,10 +143,12 @@ def add_student():
             INSERT INTO students (
                 student_name, registration_number, department, year,
                 phone_number, laptop_name, laptop_model_number,
+                start_date, end_date,
                 qr_version, qr_signature, active, created_at, updated_at
             ) VALUES (
                 :student_name, :registration_number, :department, :year,
                 :phone_number, :laptop_name, :laptop_model_number,
+                :start_date, :end_date,
                 1, :sig, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
             );
         """, {**cleaned, "sig": sig})
@@ -267,6 +271,9 @@ def view_qr(reg_number):
     if not student:
         flash('Student not found.', 'danger')
         return redirect('/admin/students')
+
+    student['start_date_fmt'] = format_qr_date(student.get('start_date'))
+    student['end_date_fmt'] = format_qr_date(student.get('end_date'))
 
     qr_base64 = QRService.generate_qr_base64(student)
 

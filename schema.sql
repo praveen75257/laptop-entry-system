@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS students (
     phone_number VARCHAR(20) NOT NULL,
     laptop_name VARCHAR(100) NOT NULL,
     laptop_model_number VARCHAR(100) NOT NULL,
+    start_date DATE,
+    end_date DATE,
     qr_version INT DEFAULT 1,
     qr_signature TEXT,
     active BOOLEAN DEFAULT TRUE,

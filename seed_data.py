@@ -9,8 +9,8 @@ def seed():
     sample_students = [
         {
             "student_name": "Praveen",
-            "registration_number": "23CSE001",
-            "department": "CSE",
+            "registration_number": "23DCIOT001",
+            "department": "DCIoT",
             "year": "2ND YEAR",
             "phone_number": "9876543210",
             "laptop_name": "ASUS VIVOBOOK",
@@ -18,8 +18,8 @@ def seed():
         },
         {
             "student_name": "Rahul Sharma",
-            "registration_number": "23IT045",
-            "department": "IT",
+            "registration_number": "23DMT045",
+            "department": "DMT",
             "year": "2ND YEAR",
             "phone_number": "9123456780",
             "laptop_name": "DELL INSPIRON",
@@ -27,8 +27,8 @@ def seed():
         },
         {
             "student_name": "Ananya Iyer",
-            "registration_number": "22ECE012",
-            "department": "ECE",
+            "registration_number": "22DRA012",
+            "department": "DRA",
             "year": "3RD YEAR",
             "phone_number": "9988776655",
             "laptop_name": "HP PAVILION",

@@ -90,11 +90,13 @@ def run_tests():
     student_data = {
         'student_name': 'Aarav Sharma',
         'registration_number': test_reg,
-        'department': 'COMPUTER SCIENCE',
+        'department': 'DCIoT',
         'year': '3RD YEAR',
         'phone_number': '9876543210',
         'laptop_name': 'DELL LATITUDE',
-        'laptop_model_number': '5420-PRO'
+        'laptop_model_number': '5420-PRO',
+        'start_date': '2026-09-20',
+        'end_date': '2027-09-20'
     }
 
     res = admin_client.post('/admin/students/add', data=student_data, follow_redirects=False)
@@ -227,11 +229,13 @@ def run_tests():
     admin_client.post('/admin/students/add', data={
         'student_name': 'Kiran Patel',
         'registration_number': poll_reg,
-        'department': 'MECHANICAL',
+        'department': 'DME',
         'year': '4TH YEAR',
         'phone_number': '9123456780',
         'laptop_name': 'HP PAVILION',
-        'laptop_model_number': '15-EG2000'
+        'laptop_model_number': '15-EG2000',
+        'start_date': '2026-09-20',
+        'end_date': '2027-09-20'
     })
 
     poll_student = execute_one("SELECT * FROM students WHERE registration_number = :r", {"r": poll_reg})
@@ -291,11 +295,13 @@ def run_tests():
     admin_client.post('/admin/students/add', data={
         'student_name': 'Concurrency Test User',
         'registration_number': concur_reg,
-        'department': 'IT',
+        'department': 'DMT',
         'year': '1ST YEAR',
         'phone_number': '9000011111',
         'laptop_name': 'APPLE MACBOOK',
-        'laptop_model_number': 'M2-PRO'
+        'laptop_model_number': 'M2-PRO',
+        'start_date': '2026-09-20',
+        'end_date': '2027-09-20'
     })
 
     concur_student = execute_one("SELECT * FROM students WHERE registration_number = :r", {"r": concur_reg})
@@ -370,11 +376,13 @@ def run_tests():
     admin_client.post('/admin/students/add', data={
         'student_name': 'Divya Nair',
         'registration_number': deact_reg,
-        'department': 'ELECTRONICS',
+        'department': 'DRA',
         'year': '2ND YEAR',
         'phone_number': '9845012345',
         'laptop_name': 'LENOVO THINKPAD',
-        'laptop_model_number': 'T14-GEN3'
+        'laptop_model_number': 'T14-GEN3',
+        'start_date': '2026-09-20',
+        'end_date': '2027-09-20'
     })
 
     deact_student = execute_one("SELECT * FROM students WHERE registration_number = :r", {"r": deact_reg})
@@ -427,11 +435,13 @@ def run_tests():
     res_re_reg = admin_client.post('/admin/students/add', data={
         'student_name': 'Divya Nair (Re-enrolled)',
         'registration_number': deact_reg,
-        'department': 'ELECTRONICS',
+        'department': 'DRA',
         'year': '3RD YEAR',
         'phone_number': '9845099999',
         'laptop_name': 'APPLE MACBOOK AIR',
-        'laptop_model_number': 'M3-13'
+        'laptop_model_number': 'M3-13',
+        'start_date': '2026-09-20',
+        'end_date': '2027-09-20'
     }, follow_redirects=False)
     assert res_re_reg.status_code == 302, f"Re-registration failed: {res_re_reg.status_code}"
 

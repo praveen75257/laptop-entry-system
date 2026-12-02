@@ -297,7 +297,7 @@ def records():
 @admin_bp.route('/logs')
 def view_system_logs():
     """View system event logs."""
-    logs = execute_query("SELECT * FROM system_logs ORDER BY created_at DESC LIMIT 100;")
+    logs = execute_query("SELECT * FROM system_logs ORDER BY created_at DESC, id DESC LIMIT 100;")
     for log in logs:
         log['time_fmt'] = format_display_datetime(log['created_at'])
     return render_template('admin/logs.html', logs=logs)

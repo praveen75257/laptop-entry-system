@@ -5,8 +5,9 @@ import pytz
 from datetime import datetime
 from functools import wraps
 from flask import session, redirect, flash, jsonify, request
+from sqlalchemy import text
 from config import Config
-from services.database import execute_command
+from services.database import engine
 
 def get_ist_now():
     """Return current datetime in Asia/Kolkata timezone."""
@@ -51,15 +52,28 @@ def format_display_datetime(dt=None):
 
 
 def log_system_event(action, details=None, username=None):
-    """Record an important event into the system_logs table."""
+    """Record an important event into the system_logs table and retain latest 100 entries."""
     try:
-        execute_command(
-            """
-            INSERT INTO system_logs (action, details, username, created_at)
-            VALUES (:a, :d, :u, CURRENT_TIMESTAMP)
-            """,
-            {"a": action, "d": str(details) if details else None, "u": username}
-        )
+        with engine.begin() as conn:
+            conn.execute(text("SELECT pg_advisory_xact_lock(918273645)"))
+            conn.execute(
+                text("""
+                    INSERT INTO system_logs (action, details, username, created_at)
+                    VALUES (:a, :d, :u, CURRENT_TIMESTAMP)
+                """),
+                {"a": action, "d": str(details) if details else None, "u": username}
+            )
+            conn.execute(
+                text("""
+                    DELETE FROM system_logs
+                    WHERE id IN (
+                        SELECT id
+                        FROM system_logs
+                        ORDER BY created_at DESC, id DESC
+                        OFFSET 100
+                    )
+                """)
+            )
     except Exception as e:
         print(f"[LOG ERROR] Failed to record system log: {e}")
 

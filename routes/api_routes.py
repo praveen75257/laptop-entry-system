@@ -425,15 +425,15 @@ def get_qr_image(reg_number):
 @api_bp.route('/qr-download/<reg_number>', methods=['GET'])
 @admin_required
 def download_qr_image(reg_number):
-    """Download complete student QR card PNG attachment."""
+    """Download student QR-only PNG attachment."""
     student = execute_one("SELECT * FROM students WHERE registration_number = :reg", {"reg": reg_number.upper()})
     if not student:
         return jsonify({"error": "Student not found"}), 404
 
-    card_png_bytes = QRService.generate_card_png(student)
+    qr_bytes = QRService.generate_qr_bytes(student)
     return send_file(
-        io.BytesIO(card_png_bytes),
+        io.BytesIO(qr_bytes),
         mimetype='image/png',
         as_attachment=True,
-        download_name=f"CPAT_QR_CARD_{student['registration_number']}.png"
+        download_name=f"CPAT_QR_{student['registration_number']}.png"
     )
